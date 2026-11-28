@@ -1,0 +1,27 @@
+name: PixMeta Explorer sort test
+on:
+  push:
+    branches: [test/explorer-sort]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build portable test executable
+        shell: pwsh
+        run: |
+          dotnet publish PixMeta/PixMeta.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=false -o test-publish
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          if (-not (Test-Path 'test-publish/PixMeta.exe')) { throw 'EXE missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixMeta-Explorer-Sort-Test
+          path: test-publish/PixMeta.exe
+          if-no-files-found: error
+          retention-days: 14
