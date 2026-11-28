@@ -1,4 +1,4 @@
-# PixMeta final QA checklist (Windows, v1.0.0)
+# PixMeta final QA checklist (Windows, v1.0.1)
 
 Build with **Build EXE.bat**, then start `publish\win-x64\PixMeta.exe`.
 
@@ -19,7 +19,7 @@ No general-purpose file editing is performed. PixMeta is a viewer.
 
 ## Installer integration QA (stable release regression checklist)
 
-- [ ] GitHub Actions Windows build passes and produces `PixMeta-Setup-v1.0.0.exe`.
+- [ ] GitHub Actions Windows build passes and produces `PixMeta-Setup-v1.0.1.exe`.
 - [ ] On a clean Windows 10/11 account, run the Setup.exe. No .NET SDK or admin required.
 - [ ] Start Menu shortcut launches PixMeta. Desktop shortcut is created if selected.
 - [ ] Double-click a PNG/JPG/WEBP/GIF in Explorer after choosing PixMeta in Open with → Always use.
@@ -31,3 +31,5 @@ No general-purpose file editing is performed. PixMeta is a viewer.
 - [ ] Run the portable `PixMeta.exe` independently and open an image; the self-contained build does not need a globally installed .NET runtime.
 
 - [ ] Confirm all installation task labels, finish-page options and uninstall shortcut appear in Russian on Russian Windows (English on English Windows).
+
+- [ ] Verify Explorer image ordering and filmstrip navigation.

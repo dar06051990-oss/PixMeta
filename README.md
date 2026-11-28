@@ -1,12 +1,12 @@
 # PixMeta — Windows image viewer with generation metadata
 
-**Stable v1.0.0** — Windows image viewer with approved icon, Windows installer and Russian/English setup captions.
+**Stable v1.0.1** — Windows image viewer with approved icon, Windows installer and Russian/English setup captions.
 
 PixMeta is a Windows 10/11 desktop image viewer built with C# and Avalonia. It displays PNG, JPG, GIF, WEBP and other image formats and reads generation metadata from Forge Neo, ComfyUI, CivitAI, Grok, and PreviewPlus where present.
 
 ## For users
 
-Download **[PixMeta-Setup-v1.0.0.exe](https://github.com/dar06051990-oss/PixMeta/releases/latest)** from GitHub Releases. Run it normally. The installer creates Start menu and optional desktop shortcuts using the **approved PixMeta icon**; no .NET SDK or Inno Setup is required by the user. Standard Windows uninstall is supported.
+Download **[PixMeta-Setup-v1.0.1.exe](https://github.com/dar06051990-oss/PixMeta/releases/latest)** from GitHub Releases. Run it normally. The installer creates Start menu and optional desktop shortcuts using the **approved PixMeta icon**; no .NET SDK or Inno Setup is required by the user. Standard Windows uninstall is supported.
 
 Windows file associations are available through *Open with* and Default Apps. The installer does **not** silently override Windows' default image viewer.
 
@@ -14,7 +14,7 @@ Windows file associations are available through *Open with* and Default Apps. Th
 
 The workflow [Build PixMeta Windows installer](.github/workflows/build-windows.yml) automatically builds a self-contained win-x64 PixMeta EXE and Inno Setup installer on pushes to `main`, uploads the installer as an artifact, and smoke-tests install, shortcuts and uninstall on a Windows runner.
 
-**Note:** Source files and the installer script can be validated on other OSes, but an actual Windows installer requires a Windows build. The previous PixMeta RC3 was successfully installed and tested by the owner on Windows. The v1.0.0 build changes only installer localization and version/documentation labels; the viewer source is unchanged.
+**Note:** Source files and the installer script can be validated on other OSes, but an actual Windows installer requires a Windows build. The previous PixMeta RC3 was successfully installed and tested by the owner on Windows. PixMeta now follows the image order in an open Windows Explorer folder when a matching view is available. Otherwise it uses natural filename ordering.
 
 ## Credits and tech
 

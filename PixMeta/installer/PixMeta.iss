@@ -1,5 +1,5 @@
 ﻿#define MyAppName "PixMeta"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "PixMeta"
 #define MyAppExeName "PixMeta.exe"
 
@@ -10,7 +10,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName=PixMeta {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 DefaultDirName={localappdata}\Programs\PixMeta
 DefaultGroupName=PixMeta
 PrivilegesRequired=lowest
@@ -20,7 +20,7 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\PixMeta.ico
 SetupIconFile=..\assets\PixMeta.ico
 OutputDir=..\dist
-OutputBaseFilename=PixMeta-Setup-v1.0.0
+OutputBaseFilename=PixMeta-Setup-v1.0.1
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

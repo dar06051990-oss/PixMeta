@@ -70,10 +70,10 @@ public partial class MainWindow : Window
     async void Open_Click(object? s, RoutedEventArgs e)
     {
         var f = await StorageProvider.OpenFilePickerAsync(new() { AllowMultiple = false, Title = "Open image" });
-        if (f.Count > 0) Load(f[0].Path.LocalPath);
+        if (f.Count > 0) Load(f[0].Path.LocalPath, refreshList: true);
     }
 
-    async void Load(string path)
+    async void Load(string path, bool refreshList = false)
     {
         var generation = ++loadGeneration;
         loadCts?.Cancel();
@@ -93,7 +93,7 @@ public partial class MainWindow : Window
             // Clear even for animated formats, whose decoding starts asynchronously.
             Viewer.Source = null;
             current = path;
-            BuildList(path);
+            BuildList(path, refreshList);
             FileName.Text = Path.GetFileName(path);
             // While the next image decodes, do not expose/copy metadata from the previous file.
             Source.Text = "Reading metadata…";
@@ -608,15 +608,15 @@ public partial class MainWindow : Window
         ToolTip.SetTip(button, string.IsNullOrWhiteSpace(copiedWhat) ? "Copy" : $"Copy {copiedWhat}");
     }
 
-    void BuildList(string p)
+    void BuildList(string p, bool refreshList = false)
     {
         var dir = Path.GetDirectoryName(p)!;
         var currentDir = files.Count > 0 ? Path.GetDirectoryName(files[0]) : null;
-        if (!string.Equals(dir, currentDir, StringComparison.OrdinalIgnoreCase) ||
+        if (refreshList || !string.Equals(dir, currentDir, StringComparison.OrdinalIgnoreCase) ||
             !files.Any(x => string.Equals(x, p, StringComparison.OrdinalIgnoreCase)))
         {
             var ext = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".avif", ".heic", ".apng" };
-            files = Directory.EnumerateFiles(dir).Where(x => ext.Contains(Path.GetExtension(x))).OrderBy(x => x).ToList();
+            files = ExplorerImageOrder.TryGet(p, ext) ?? ExplorerImageOrder.Fallback(dir, ext);
             filmstripStart = -1;
         }
         index = files.FindIndex(x => string.Equals(x, p, StringComparison.OrdinalIgnoreCase));

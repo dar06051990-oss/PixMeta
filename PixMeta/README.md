@@ -1,8 +1,8 @@
-# PixMeta v1.0.0 — Windows image viewer
+# PixMeta v1.0.1 — Windows image viewer
 
 Picasa-inspired image viewer with AI-generation metadata.
 
-**Stable release v1.0.0:** self-contained Windows x64 installer with the approved PixMeta icon, shortcut creation and uninstall support. The previous RC3 was tested on the owner's Windows computer; this release changes only installer captions, versions and documentation, not the viewer logic. Get the installation EXE from [GitHub Releases](https://github.com/dar06051990-oss/PixMeta/releases/latest). The viewer UI itself still uses English; only the installer has been localized.
+**Stable release v1.0.1:** self-contained Windows x64 installer with the approved PixMeta icon, shortcut creation and uninstall support. PixMeta now follows the image order in an open Windows Explorer folder when a matching view is available. Otherwise it uses natural filename ordering. Get the installation EXE from [GitHub Releases](https://github.com/dar06051990-oss/PixMeta/releases/latest). The viewer UI itself still uses English; only the installer has been localized.
 
 ## v0.4
 - image-first dark overlay layout
@@ -137,6 +137,10 @@ Installer features:
 **Build artifacts:** The `PixMeta/installer/PixMeta.iss` Inno Setup script and `.github/workflows/build-windows.yml` GitHub Actions workflow make `PixMeta-Setup-v0.5.19-RC3.exe` and an optional standalone portable `PixMeta.exe`.
 
 This ZIP contains the installer **source and automatic build recipe**, NOT a precompiled `Setup.exe`. The full Windows packaging must be compiled and tested on a Windows runner. For a developer-only local build, run `Build Setup.bat` with .NET 8 SDK and Inno Setup 6 installed. For actual users, provide the compiled setup executable from GitHub Actions or a release.
+
+## v1.0.1 — Explorer sorting
+
+- PixMeta now follows the image order in an open Windows Explorer folder when a matching view is available. Otherwise it uses natural filename ordering.
 
 ## v1.0.0 — Windows stable installer
 

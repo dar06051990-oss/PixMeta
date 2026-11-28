@@ -1,5 +1,10 @@
 # PixMeta changelog
 
+## v1.0.1 — Explorer sorting (2026-11-28)
+
+- Follow Windows Explorer image order when a matching folder view is available; otherwise use natural filename order. Navigation and thumbnails share the same sequence.
+- Portable Windows build tested by the owner.
+
 ## v1.0.0 — First stable Windows installer (2026-11-15)
 
 - Complete Windows x64 setup with the approved PixMeta photo/metadata icon, Start menu and optional Desktop shortcuts.

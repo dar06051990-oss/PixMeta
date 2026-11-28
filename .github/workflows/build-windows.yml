@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows-installer:
@@ -44,11 +44,11 @@ jobs:
         run: |
           & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' 'PixMeta/installer/PixMeta.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compile failed' }
-          if (-not (Test-Path 'PixMeta/dist/PixMeta-Setup-v1.0.0.exe')) { throw 'Setup EXE missing' }
+          if (-not (Test-Path 'PixMeta/dist/PixMeta-Setup-v1.0.1.exe')) { throw 'Setup EXE missing' }
       - name: Smoke-test installation, shortcuts and uninstall
         shell: pwsh
         run: |
-          $setup = (Resolve-Path 'PixMeta/dist/PixMeta-Setup-v1.0.0.exe').Path
+          $setup = (Resolve-Path 'PixMeta/dist/PixMeta-Setup-v1.0.1.exe').Path
           $installDir = Join-Path $env:LOCALAPPDATA 'Programs\PixMeta'
           $install = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TASKS=desktopicon' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Installer exit code $($install.ExitCode)" }
@@ -64,7 +64,19 @@ jobs:
       - name: Upload finished Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: PixMeta-Setup-v1.0.0
-          path: PixMeta/dist/PixMeta-Setup-v1.0.0.exe
+          name: PixMeta-Setup-v1.0.1
+          path: PixMeta/dist/PixMeta-Setup-v1.0.1.exe
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publish v1.0.1 installer to GitHub Releases
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view v1.0.1 2>$null
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Release already exists'; exit 0 }
+          gh release create v1.0.1 'PixMeta/dist/PixMeta-Setup-v1.0.1.exe' --target "$env:GITHUB_SHA" --title "PixMeta v1.0.1" --notes "Follow Windows Explorer image order when a matching folder view is available; otherwise use natural filename order. Navigation and thumbnails share the same sequence." --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
