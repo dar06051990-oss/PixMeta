@@ -1,5 +1,13 @@
 # PixMeta changelog
 
+## v1.0.2 — Tooltip, clipboard and metadata fixes (2026-12-08)
+
+- Non-blocking in-window tooltips no longer intercept mouse clicks and hide on button presses.
+- Selected text copied with Ctrl+C or the context menu remains available after PixMeta exits, including Raw metadata.
+- Forge/A1111 parameter parsing preserves quoted values containing commas, colons, escaped quotes and multiline text, including full ADetailer prompts.
+- Six automated metadata parser regression tests; Windows portable build manually verified by the owner.
+- Existing Windows installer AppId retained for in-place upgrades.
+
 ## v1.0.1 — Explorer sorting (2026-11-28)
 
 - Follow Windows Explorer image order when a matching folder view is available; otherwise use natural filename order. Navigation and thumbnails share the same sequence.

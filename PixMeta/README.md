@@ -1,8 +1,16 @@
-# PixMeta v1.0.1 — Windows image viewer
+# PixMeta v1.0.2 — Windows image viewer
 
 Picasa-inspired image viewer with AI-generation metadata.
 
-**Stable release v1.0.1:** self-contained Windows x64 installer with the approved PixMeta icon, shortcut creation and uninstall support. PixMeta now follows the image order in an open Windows Explorer folder when a matching view is available. Otherwise it uses natural filename ordering. Get the installation EXE from [GitHub Releases](https://github.com/dar06051990-oss/PixMeta/releases/latest). The viewer UI itself still uses English; only the installer has been localized.
+**Stable release v1.0.2:** self-contained Windows x64 installer with the approved PixMeta icon, shortcut creation and uninstall support. PixMeta now follows the image order in an open Windows Explorer folder when a matching view is available. Otherwise it uses natural filename ordering. Get the installation EXE from [GitHub Releases](https://github.com/dar06051990-oss/PixMeta/releases/latest). The viewer UI itself still uses English; only the installer has been localized.
+
+## v1.0.2
+
+- Non-blocking in-window tooltips no longer intercept mouse clicks and hide on button presses.
+- Selected text copied with Ctrl+C or the context menu remains available after PixMeta exits, including Raw metadata.
+- Forge/A1111 parameter parsing preserves quoted values containing commas, colons, escaped quotes and multiline text, including full ADetailer prompts.
+- Six automated metadata parser regression tests; Windows portable build manually verified by the owner.
+- Existing Windows installer AppId retained for in-place upgrades.
 
 ## v0.4
 - image-first dark overlay layout
