@@ -1,0 +1,30 @@
+name: PixMeta v1.0.2 test build
+on:
+  push:
+    branches: ['fix/v1.0.2-test']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run metadata parser regressions
+        shell: pwsh
+        run: dotnet run --project PixMeta.Tests/PixMeta.Tests.csproj -c Release
+      - name: Publish standalone Windows test EXE
+        shell: pwsh
+        run: |
+          dotnet publish PixMeta/PixMeta.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=false -o test-output
+          if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
+          if (-not (Test-Path 'test-output/PixMeta.exe')) { throw 'PixMeta.exe missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixMeta-v1.0.2-test
+          path: test-output/PixMeta.exe
+          if-no-files-found: error
+          retention-days: 30

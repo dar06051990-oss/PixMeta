@@ -19,7 +19,7 @@
       <StackPanel>
        <StackPanel Orientation="Horizontal" Spacing="6">
         <TextBlock Text="AI METADATA" FontWeight="Bold" Opacity=".55" VerticalAlignment="Center"/>
-        <Button Name="CopyGenerationButton" Content="⧉" Click="CopyGeneration_Click" IsVisible="False" Padding="5,1" MinWidth="26" ToolTip.Tip="Copy generation data"/>
+        <Button Name="CopyGenerationButton" Content="⧉" Click="CopyGeneration_Click" IsVisible="False" Padding="5,1" MinWidth="26" Tag="Copy generation data"/>
        </StackPanel>
        <TextBlock Name="Source" Text="No generation metadata" FontSize="18" FontWeight="SemiBold"/>
       </StackPanel>
@@ -32,21 +32,21 @@
        <Border CornerRadius="9" BorderBrush="#55FFFFFF" BorderThickness="1" Background="#55101217">
         <Grid>
          <TextBox Name="Prompt" IsReadOnly="True" TextWrapping="Wrap" MinHeight="70" MaxHeight="170" AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent" Padding="10,10,38,10"/>
-         <Button Name="CopyPromptButton" Content="⧉" Click="CopyPrompt_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="6,2" MinWidth="28" ToolTip.Tip="Copy"/>
+         <Button Name="CopyPromptButton" Content="⧉" Click="CopyPrompt_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="6,2" MinWidth="28" Tag="Copy"/>
         </Grid>
        </Border>
        <TextBlock Text="Negative prompt" FontWeight="Bold"/>
        <Border CornerRadius="9" BorderBrush="#55FFFFFF" BorderThickness="1" Background="#55101217">
         <Grid>
          <TextBox Name="Negative" IsReadOnly="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="160" AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent" Padding="10,10,38,10"/>
-         <Button Name="CopyNegativeButton" Content="⧉" Click="CopyNegative_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="6,2" MinWidth="28" ToolTip.Tip="Copy"/>
+         <Button Name="CopyNegativeButton" Content="⧉" Click="CopyNegative_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="6,2" MinWidth="28" Tag="Copy"/>
         </Grid>
        </Border>
        <TextBlock Text="Parameters" FontWeight="Bold"/>
        <Border CornerRadius="9" BorderBrush="#55FFFFFF" BorderThickness="1" Background="#55101217">
         <Grid>
          <TextBox Name="Params" IsReadOnly="True" TextWrapping="Wrap" MinHeight="100" MaxHeight="240" AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent" Padding="10,10,38,10"/>
-         <Button Name="CopyParamsButton" Content="⧉" Click="CopyParams_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="6,2" MinWidth="28" ToolTip.Tip="Copy"/>
+         <Button Name="CopyParamsButton" Content="⧉" Click="CopyParams_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="6,2" MinWidth="28" Tag="Copy"/>
         </Grid>
        </Border>
        <Expander Header="Raw metadata"><TextBox Name="Raw" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="300" ScrollViewer.VerticalScrollBarVisibility="Auto"/></Expander>
@@ -59,12 +59,12 @@
   <!-- compact floating controls -->
   <Border Name="ControlBar" PointerWheelChanged="Bottom_Wheel" Background="#D91A1E25" CornerRadius="10" Padding="4" Margin="0,0,0,79" HorizontalAlignment="Center" VerticalAlignment="Bottom">
    <StackPanel Orientation="Horizontal" Spacing="4">
-    <Button Content="◀" Padding="7,3" MinWidth="28" MinHeight="26" Click="Prev_Click" ToolTip.Tip="Previous image"/>
-    <Button Content="▶" Padding="7,3" MinWidth="28" MinHeight="26" Click="Next_Click" ToolTip.Tip="Next image"/>
+    <Button Content="◀" Padding="7,3" MinWidth="28" MinHeight="26" Click="Prev_Click" Tag="Previous image"/>
+    <Button Content="▶" Padding="7,3" MinWidth="28" MinHeight="26" Click="Next_Click" Tag="Next image"/>
     <Button Content="−" Padding="7,3" MinWidth="28" MinHeight="26" Click="ZoomOut_Click"/>
     <TextBlock Name="ZoomText" Text="100%" Width="42" FontSize="12" TextAlignment="Center" VerticalAlignment="Center" Opacity=".72"/>
     <Button Content="+" Padding="7,3" MinWidth="28" MinHeight="26" Click="ZoomIn_Click"/>
-    <Button Content="ⓘ" Padding="7,3" MinWidth="28" MinHeight="26" Click="Info_Click" ToolTip.Tip="AI Info"/>
+    <Button Content="ⓘ" Padding="7,3" MinWidth="28" MinHeight="26" Click="Info_Click" Tag="AI Info"/>
     <Border Name="AnimationDivider" IsVisible="False" Width="1" Background="#55FFFFFF" Margin="5,3"/>
     <StackPanel Name="AnimationPanel" IsVisible="False" Orientation="Horizontal" Spacing="8">
      <Button Content="◀|" Click="FramePrev_Click"/><Button Name="PlayPause" Content="⏸" Click="PlayPause_Click"/><Button Content="|▶" Click="FrameNext_Click"/>
@@ -89,10 +89,16 @@
     <TextBlock Text="PixMeta" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
     <TextBlock Grid.Column="1" Name="FileName" Text="Open an image" Margin="16,0" VerticalAlignment="Center" Opacity=".62" TextTrimming="CharacterEllipsis"/>
     <Button Grid.Column="2" Content="Open" Click="Open_Click" Margin="4,0"/>
-    <Button Grid.Column="3" Name="FullscreenButton" Content="⛶" Click="Fullscreen_Click" Margin="4,0"/>
-    <Button Grid.Column="4" Name="OverlayMinimizeButton" Content="—" Click="Minimize_Click" Margin="4,0" ToolTip.Tip="Minimize PixMeta"/>
-    <Button Grid.Column="5" Name="OverlayCloseButton" Content="✕" Click="Close_Click" Margin="4,0" ToolTip.Tip="Close PixMeta"/>
+    <Button Grid.Column="3" Name="FullscreenButton" Tag="Picasa mode" Content="⛶" Click="Fullscreen_Click" Margin="4,0"/>
+    <Button Grid.Column="4" Name="OverlayMinimizeButton" Content="—" Click="Minimize_Click" Margin="4,0" Tag="Minimize PixMeta"/>
+    <Button Grid.Column="5" Name="OverlayCloseButton" Content="✕" Click="Close_Click" Margin="4,0" Tag="Close PixMeta"/>
    </Grid>
   </Border>
+  <Canvas Name="HintLayer" IsHitTestVisible="False">
+   <Border Name="HintBubble" IsVisible="False" IsHitTestVisible="False" Background="#F21C1E24"
+           BorderBrush="#55FFFFFF" BorderThickness="1" CornerRadius="5" Padding="8,4">
+    <TextBlock Name="HintText" FontSize="12" TextWrapping="Wrap" Foreground="White"/>
+   </Border>
+  </Canvas>
  </Grid>
 </Window>

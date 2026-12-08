@@ -259,13 +259,52 @@ public static class MetadataReader
         if (neg >= 0) r.NegativePrompt = main[(neg + "Negative prompt:".Length)..].Trim();
         if (paramsIndex >= 0)
         {
-            foreach (var item in lines[paramsIndex].Split(','))
+            foreach (var item in SplitParameterFields(string.Join("\n", lines.Skip(paramsIndex))))
             {
                 var pair = item.Split(':', 2);
                 if (pair.Length == 2 && !string.IsNullOrWhiteSpace(pair[0]))
                     r.Fields[pair[0].Trim()] = pair[1].Trim();
             }
         }
+    }
+
+    // A1111/Forge quote values containing commas and colons with JSON-style
+    // escaping. Preserve the original value, including quotes, for export.
+    static IEnumerable<string> SplitParameterFields(string text)
+    {
+        int start = 0;
+        bool valueStarted = false, inValue = false;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (!inValue && c == ':')
+            {
+                inValue = true;
+                continue;
+            }
+            if (inValue && !valueStarted && !char.IsWhiteSpace(c) && c != ',')
+            {
+                valueStarted = true;
+                if (c == '"')
+                {
+                    // Skip a complete quoted value. An unmatched quote should
+                    // not swallow the remaining parameters.
+                    int end = i + 1;
+                    while (end < text.Length)
+                    {
+                        if (text[end] == '\\') { end += 2; continue; }
+                        if (text[end] == '"') break;
+                        end++;
+                    }
+                    if (end < text.Length) { i = end; continue; }
+                }
+            }
+            if (c != ',') continue;
+            yield return text[start..i];
+            start = i + 1;
+            valueStarted = inValue = false;
+        }
+        yield return text[start..];
     }
 
     static bool TryProp(JsonElement element, string name, out JsonElement value)

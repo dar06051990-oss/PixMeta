@@ -6,6 +6,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.Platform;
+using Avalonia.LogicalTree;
 using System.Runtime.InteropServices;
 using ImageMagick;
 using PixMeta.Services;
@@ -49,10 +50,46 @@ public partial class MainWindow : Window
     bool picasaMode;
     string generationExportData = "";
     string generationExportKind = "";
+    readonly DispatcherTimer hintTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    Button? hintTarget;
+    Task<bool>? clipboardWrite;
+    bool closingAfterCopy;
 
     public MainWindow(string[]? args)
     {
         InitializeComponent();
+        // Keep hints in the same window, never in an input-blocking popup.
+        hintTimer.Tick += (_, _) => { hintTimer.Stop(); ShowButtonHint(); };
+        foreach (var button in this.GetLogicalDescendants().OfType<Button>().Where(b => b.Tag is string))
+        {
+            button.PointerEntered += (_, _) =>
+            {
+                HideButtonHint();
+                hintTarget = button;
+                hintTimer.Start();
+            };
+            button.PointerExited += (_, _) =>
+            {
+                if (ReferenceEquals(hintTarget, button)) HideButtonHint();
+            };
+            button.AddHandler(InputElement.PointerPressedEvent,
+                (_, _) => HideButtonHint(), RoutingStrategies.Tunnel, true);
+            button.Click += (_, _) => HideButtonHint();
+        }
+        Deactivated += (_, _) => HideButtonHint();
+        SizeChanged += (_, _) => HideButtonHint();
+        foreach (var field in new[] { Prompt, Negative, Params, Raw })
+            field.CopyingToClipboard += CopySelectionToClipboard;
+        Closing += async (_, e) =>
+        {
+            if (clipboardWrite is not { IsCompleted: false } pending) return;
+            e.Cancel = true;
+            if (closingAfterCopy) return;
+            closingAfterCopy = true;
+            await pending;
+            closingAfterCopy = false;
+            Close();
+        };
         viewerTransform.Children.Add(scaleTransform);
         viewerTransform.Children.Add(translateTransform);
         Viewer.RenderTransform = viewerTransform;
@@ -64,6 +101,80 @@ public partial class MainWindow : Window
             // Explorer/file-association launches use the Picasa-style desktop overlay.
             SetPicasaMode(true);
             Load(args[0]);
+        }
+    }
+
+    void SetButtonHint(Button button, string hint)
+    {
+        button.Tag = hint;
+        if (ReferenceEquals(hintTarget, button) && HintBubble.IsVisible)
+            ShowButtonHint();
+    }
+
+    void HideButtonHint()
+    {
+        hintTimer.Stop();
+        hintTarget = null;
+        HintBubble.IsVisible = false;
+    }
+
+    void ShowButtonHint()
+    {
+        var button = hintTarget;
+        if (button == null || !button.IsPointerOver || !button.IsEffectivelyVisible ||
+            button.Tag is not string hint || string.IsNullOrEmpty(hint))
+        {
+            HideButtonHint();
+            return;
+        }
+
+        var origin = button.TranslatePoint(new Point(0, 0), HintLayer);
+        if (origin == null || HintLayer.Bounds.Width <= 0 || HintLayer.Bounds.Height <= 0)
+        {
+            HideButtonHint();
+            return;
+        }
+        HintText.Text = hint;
+        HintBubble.MaxWidth = Math.Max(1, HintLayer.Bounds.Width - 8);
+        HintBubble.IsVisible = true;
+        HintBubble.Measure(new Size(HintBubble.MaxWidth, double.PositiveInfinity));
+        var size = HintBubble.DesiredSize;
+        double x = origin.Value.X + (button.Bounds.Width - size.Width) / 2;
+        double y = origin.Value.Y - size.Height - 8;
+        if (y < 4) y = origin.Value.Y + button.Bounds.Height + 8;
+        Canvas.SetLeft(HintBubble, Math.Clamp(x, 4, Math.Max(4, HintLayer.Bounds.Width - size.Width - 4)));
+        Canvas.SetTop(HintBubble, Math.Clamp(y, 4, Math.Max(4, HintLayer.Bounds.Height - size.Height - 4)));
+    }
+
+    async void CopySelectionToClipboard(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox field || string.IsNullOrEmpty(field.SelectedText)) return;
+        // Handle before awaiting: prevents the built-in unflushed clipboard write.
+        e.Handled = true;
+        await CopyPersistentlyAsync(field.SelectedText);
+    }
+
+    Task<bool> CopyPersistentlyAsync(string text)
+    {
+        var previous = clipboardWrite;
+        return clipboardWrite = WriteClipboardAsync(previous, text);
+    }
+
+    async Task<bool> WriteClipboardAsync(Task<bool>? previous, string text)
+    {
+        try
+        {
+            if (previous != null) await previous;
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard == null || string.IsNullOrEmpty(text)) return false;
+            await clipboard.SetTextAsync(text);
+            await clipboard.FlushAsync();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Status.Text = "Clipboard: " + ex.Message;
+            return false;
         }
     }
 
@@ -140,7 +251,7 @@ public partial class MainWindow : Window
             Params.Text = string.Join("\n", md.Fields.Select(x => $"{x.Key}: {x.Value}")); Raw.Text = md.Raw;
             generationExportData = md.ExportData; generationExportKind = md.ExportKind;
             CopyGenerationButton.IsVisible = !string.IsNullOrWhiteSpace(generationExportData);
-            ToolTip.SetTip(CopyGenerationButton, string.IsNullOrWhiteSpace(generationExportKind) ? "Copy generation data" : $"Copy {generationExportKind}");
+            SetButtonHint(CopyGenerationButton, string.IsNullOrWhiteSpace(generationExportKind) ? "Copy generation data" : $"Copy {generationExportKind}");
             PromptMissing.IsVisible = md.Source == "Grok / xAI" && string.IsNullOrWhiteSpace(md.Prompt);
             UpdateFilmstrip();
         }
@@ -348,7 +459,7 @@ public partial class MainWindow : Window
             TopBar.Background = new SolidColorBrush(Color.Parse("#44171A20"));
             FilmstripArea.Background = new SolidColorBrush(Color.Parse("#A6101217"));
             FullscreenButton.Content = "❐";
-            ToolTip.SetTip(FullscreenButton, "Windowed mode");
+            SetButtonHint(FullscreenButton, "Windowed mode");
         }
         else
         {
@@ -359,7 +470,7 @@ public partial class MainWindow : Window
             TopBar.Background = new SolidColorBrush(Color.Parse("#55171A20"));
             FilmstripArea.Background = new SolidColorBrush(Color.Parse("#B5101217"));
             FullscreenButton.Content = "⛶";
-            ToolTip.SetTip(FullscreenButton, "Picasa mode");
+            SetButtonHint(FullscreenButton, "Picasa mode");
         }
         if (zoom <= 0) Dispatcher.UIThread.Post(ApplyZoom, DispatcherPriority.Background);
     }
@@ -595,17 +706,12 @@ public partial class MainWindow : Window
 
     async Task CopyTextWithFeedback(Button button, string text, string? copiedWhat = null)
     {
-        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-        if (clipboard == null || string.IsNullOrEmpty(text)) return;
-
-        await clipboard.SetTextAsync(text);
-        // Windows may otherwise clear the clipboard when PixMeta exits.
-        await clipboard.FlushAsync();
+        if (!await CopyPersistentlyAsync(text)) return;
         button.Content = "✓";
-        ToolTip.SetTip(button, string.IsNullOrWhiteSpace(copiedWhat) ? "Copied" : $"Copied {copiedWhat}");
+        SetButtonHint(button, string.IsNullOrWhiteSpace(copiedWhat) ? "Copied" : $"Copied {copiedWhat}");
         await Task.Delay(900);
         button.Content = "⧉";
-        ToolTip.SetTip(button, string.IsNullOrWhiteSpace(copiedWhat) ? "Copy" : $"Copy {copiedWhat}");
+        SetButtonHint(button, string.IsNullOrWhiteSpace(copiedWhat) ? "Copy" : $"Copy {copiedWhat}");
     }
 
     void BuildList(string p, bool refreshList = false)
@@ -625,6 +731,7 @@ public partial class MainWindow : Window
     void Next_Click(object? s, RoutedEventArgs e) { if (files.Count > 0 && index < files.Count - 1) { navigationDirection = 1; index++; Load(files[index]); } }
     protected override void OnClosed(EventArgs e)
     {
+        HideButtonHint();
         loadCts?.Cancel();
         loadCts?.Dispose();
         loadCts = null;
